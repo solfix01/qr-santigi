@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d4b4a" />
+  <title>Scan QR Voucher - santigi.net</title>
+  <!-- Library html5-qrcode ringan dari CDN agar jalan di Android & iPhone -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html {
+      background-color: #0d4b4a;
+      overscroll-behavior: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #0d4b4a;
+      background-image: radial-gradient(circle at 18% 22%, #5eead4 0%, #2dd4bf 16%, #10b981 36%, #0f766e 68%, #0d4b4a 100%);
+      background-attachment: fixed;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 20px;
+      padding: 22px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde047;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+
+    .scanner-wrap {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      margin-bottom: 12px;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #reader {
+      width: 100%;
+    }
+
+    #reader video {
+      border-radius: 12px;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 16px;
+      min-height: 18px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-reload,
+    .btn-back {
+      width: 100%;
+      padding: 11px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-reload {
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .btn-back {
+      border: none;
+      background: linear-gradient(90deg, #fbbf24 0%, #f97316 55%, #ef4444 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    }
+
+    .btn-reload:active,
+    .btn-back:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">SANTIGI.NET</div>
+    <h1>Scan QR Voucher</h1>
+    <p class="subtitle">Arahkan kamera ke QR kode voucher atau member.</p>
+
+    <div class="scanner-wrap">
+      <div id="reader"></div>
+    </div>
+
+    <div id="statusText" class="status-text">Meminta izin kamera...</div>
+
+    <div class="btn-row">
+      <button type="button" class="btn-reload" onclick="mulaiScan()">Ulangi Kamera</button>
+      <a href="http://santigi.net/login" class="btn-back" id="btnBack">Kembali</a>
+    </div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById('statusText');
+    let html5QrCode = null;
+    let sudahTerbaca = false;
+
+    // Jika ada parameter ?back= dari login.html, tombol Kembali akan mengarah ke sana
+    const params = new URLSearchParams(window.location.search);
+    const backUrl = params.get('back');
+    if (backUrl) {
+      document.getElementById('btnBack').href = backUrl;
+    }
+
+    function onScanSuccess(decodedText) {
+      if (sudahTerbaca) return;
+      sudahTerbaca = true;
+      statusEl.textContent = 'QR terbaca! Mengalihkan ke login...';
+
+      if (html5QrCode) {
+        html5QrCode.stop().catch(() => {});
+      }
+
+      // Langsung buka URL login dari QR Mikhmon
+      window.location.href = decodedText;
+    }
+
+    function mulaiScan() {
+      sudahTerbaca = false;
+      statusEl.textContent = 'Membuka kamera belakang...';
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('reader');
+      } else {
+        html5QrCode.stop().catch(() => {});
+      }
+
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        onScanSuccess,
+        () => {}
+      ).then(() => {
+        statusEl.textContent = 'Arahkan kamera ke QR Code voucher.';
+      }).catch(() => {
+        statusEl.textContent = 'Kamera tidak tersedia atau izin ditolak.';
+      });
+    }
+
+    window.addEventListener('load', mulaiScan);
+  </script>
+</body>
+</html>
