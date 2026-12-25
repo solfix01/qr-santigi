@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no" />
   <meta name="theme-color" content="#0d4b4a" />
   <title>Scan QR Voucher - santigi.net</title>
   <!-- Library html5-qrcode ringan dari CDN agar jalan di Android & iPhone -->
@@ -54,6 +55,12 @@
       margin-bottom: 2px;
     }
 
+    .brand a {
+      color: inherit !important;
+      text-decoration: none !important;
+      pointer-events: none;
+    }
+
     h1 {
       font-size: 16px;
       font-weight: 800;
@@ -91,8 +98,39 @@
     .status-text {
       font-size: 12px;
       color: rgba(255, 255, 255, 0.92);
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       min-height: 18px;
+      line-height: 1.4;
+    }
+
+    .fallback-box {
+      display: none;
+      margin-bottom: 14px;
+    }
+
+    .btn-open-browser {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f766e;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-open-browser:active {
+      transform: scale(0.97);
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.45;
     }
 
     .btn-row {
@@ -137,7 +175,7 @@
 </head>
 <body>
   <div class="card">
-    <div class="brand">SANTIGI.NET</div>
+    <div class="brand">SANTIGI<span>.</span>NET</div>
     <h1>Scan QR Voucher</h1>
     <p class="subtitle">Arahkan kamera ke QR kode voucher atau member.</p>
 
@@ -147,6 +185,17 @@
 
     <div id="statusText" class="status-text">Meminta izin kamera...</div>
 
+    <!-- Muncul otomatis jika kamera diblokir oleh pop-up login WiFi -->
+    <div id="fallbackBox" class="fallback-box">
+      <a href="intent://solfix01.github.io/qr-santigi/#Intent;scheme=https;end"
+         class="btn-open-browser">
+        Buka di Browser (Untuk Akses Kamera)
+      </a>
+      <p class="hint-text">
+        Pengguna iPhone / browser lain: silakan tekan ikon titik tiga atau ikon Safari di pojok layar, atau scan langsung pakai <strong>kamera bawaan HP</strong>.
+      </p>
+    </div>
+
     <div class="btn-row">
       <button type="button" class="btn-reload" onclick="mulaiScan()">Ulangi Kamera</button>
       <a href="http://santigi.net/login" class="btn-back" id="btnBack">Kembali</a>
@@ -155,6 +204,7 @@
 
   <script>
     const statusEl = document.getElementById('statusText');
+    const fallbackBox = document.getElementById('fallbackBox');
     let html5QrCode = null;
     let sudahTerbaca = false;
 
@@ -180,6 +230,7 @@
 
     function mulaiScan() {
       sudahTerbaca = false;
+      fallbackBox.style.display = 'none';
       statusEl.textContent = 'Membuka kamera belakang...';
 
       if (!html5QrCode) {
@@ -196,7 +247,8 @@
       ).then(() => {
         statusEl.textContent = 'Arahkan kamera ke QR Code voucher.';
       }).catch(() => {
-        statusEl.textContent = 'Kamera tidak tersedia atau izin ditolak.';
+        statusEl.textContent = 'Kamera diblokir oleh pop-up login WiFi.';
+        fallbackBox.style.display = 'block';
       });
     }
 
